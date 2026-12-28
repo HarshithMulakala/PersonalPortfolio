@@ -153,9 +153,12 @@ a[href] {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  /* Dimmed behind the text column, full strength on both sides. */
-  -webkit-mask-image: linear-gradient(to right, #000 calc(50% - 480px), rgba(0, 0, 0, 0.14) calc(50% - 330px), rgba(0, 0, 0, 0.14) calc(50% + 330px), #000 calc(50% + 480px));
-  mask-image: linear-gradient(to right, #000 calc(50% - 480px), rgba(0, 0, 0, 0.14) calc(50% - 330px), rgba(0, 0, 0, 0.14) calc(50% + 330px), #000 calc(50% + 480px));
+  /* Two masks, both apply. Sideways: dimmed behind the text column. Down:
+     the stars come in only after the canyon has faded out. */
+  -webkit-mask-image: linear-gradient(to right, #000 calc(50% - 480px), rgba(0, 0, 0, 0.14) calc(50% - 330px), rgba(0, 0, 0, 0.14) calc(50% + 330px), #000 calc(50% + 480px)), linear-gradient(to bottom, transparent 0, #000 26vh);
+  mask-image: linear-gradient(to right, #000 calc(50% - 480px), rgba(0, 0, 0, 0.14) calc(50% - 330px), rgba(0, 0, 0, 0.14) calc(50% + 330px), #000 calc(50% + 480px)), linear-gradient(to bottom, transparent 0, #000 26vh);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
 }
 
 .star-layer {
@@ -206,57 +209,27 @@ a[href] {
   pointer-events: none;
 }
 
-/* The still is the first paint. The canvas fades in over it. */
+/* Taller than the header: the extra height is where the picture dissolves.
+   The dissolve itself is in the image (alpha), so there is no mask here. */
 .scene-art {
   position: absolute;
-  inset: 0;
+  inset: 0 0 -16vh;
+  bottom: -16svh;
   overflow: hidden;
-  background: url("./scene-poster.jpg") 50% 63% / cover no-repeat;
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 56%, rgba(0, 0, 0, 0.95) 61%, rgba(0, 0, 0, 0.8) 66%, rgba(0, 0, 0, 0.57) 71%, rgba(0, 0, 0, 0.34) 76%, rgba(0, 0, 0, 0.17) 81%, rgba(0, 0, 0, 0.06) 87%, rgba(0, 0, 0, 0.015) 93%, rgba(0, 0, 0, 0) 100%);
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 1) 0%, rgba(0, 0, 0, 1) 56%, rgba(0, 0, 0, 0.95) 61%, rgba(0, 0, 0, 0.8) 66%, rgba(0, 0, 0, 0.57) 71%, rgba(0, 0, 0, 0.34) 76%, rgba(0, 0, 0, 0.17) 81%, rgba(0, 0, 0, 0.06) 87%, rgba(0, 0, 0, 0.015) 93%, rgba(0, 0, 0, 0) 100%);
 }
 
-/* Inserted by script only if the scene has still not drawn 1.2s after
-   navigation, and never under reduced motion, where the still IS the
-   experience. It is removed the instant the canvas lights. */
-.scene-loading {
+/* The still is the first paint. The canvas fades in over it, and the still
+   leaves once the canvas is in, because both are see-through at the bottom. */
+.scene-art::before {
+  content: "";
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 50%;
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  color: rgba(250, 247, 243, 0.55);
-  font-size: 11px;
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: 0;
-  pointer-events: none;
+  inset: 0;
+  background: url("./scene-poster.webp") center / cover no-repeat;
+  transition: opacity 500ms linear 300ms;
 }
 
-.scene-loading i {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  animation: scene-loading-pulse 1.1s ease-in-out infinite;
-}
-
-@keyframes scene-loading-pulse {
-
-  0%,
-  100% {
-    opacity: 0.25;
-    transform: scale(0.78);
-  }
-
-  50% {
-    opacity: 1;
-    transform: scale(1);
-  }
+.scene-art.is-live::before {
+  opacity: 0;
 }
 
 .scene-canvas {
@@ -264,11 +237,11 @@ a[href] {
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0.001;
+  opacity: 0;
   transition: opacity 600ms var(--ease-in);
 }
 
-.scene-canvas.is-lit {
+.scene-art.is-live .scene-canvas {
   opacity: 1;
 }
 
@@ -401,16 +374,15 @@ a[href] {
 
 @media (max-width: 809px) {
   /* A phone gets its own still, captured from the portrait composition. */
-  .scene-art {
-    background-image: url("./scene-poster-mobile.jpg");
-    background-position: center;
+  .scene-art::before {
+    background-image: url("./scene-poster-mobile.webp");
   }
 
   /* No empty sides on a phone, so the stars are only dimmed. */
   .starfield {
     opacity: 0.45;
-    -webkit-mask-image: none;
-    mask-image: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 26vh);
+    mask-image: linear-gradient(to bottom, transparent 0, #000 26vh);
   }
 
   .identity {
@@ -450,8 +422,8 @@ a[href] {
     animation: none;
   }
 
+  /* The script does not run the scene here. The still is the header. */
   .scene-canvas {
-    opacity: 1;
-    transition: none;
+    display: none;
   }
 }
