@@ -855,7 +855,7 @@
     }
 
     var W = 0, H = 0, PW = 0, PH = 0, port = 0;
-    var horizon = 0.365, gapX = 0.60;
+    var horizon = 0.365, gapX = 0.50;
     var sunRx = 0, sunRxHi = 0, sunRy = 0, sunR = 0;
     var cellF = 4, cellC = 4, aaF = 0.16, aaC = 0.16;
     var birdBuf = new Float32Array(NBIRDS * 4);
@@ -940,7 +940,7 @@
          floor under the text, which is the wrong way round for the one
          element that carries the picture. */
       horizon = 1 - (0.635 - 0.035 * port);
-      gapX = 0.60 - 0.02 * port;
+      gapX = 0.50; /* centered over the text column */
       /* The sun's ellipse is deliberately narrow at the horizon: it has
          to stay inside the notch across the whole cycle or the
          composition stops pointing at it. It is allowed to widen as the
